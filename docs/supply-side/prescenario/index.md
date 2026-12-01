@@ -55,6 +55,7 @@ Each build is stored, and nothing is overwritten:
 
 | You want to | Read |
 |---|---|
+| Set up the pipeline on your own machine | [Set up locally](set-up-locally.md) |
 | Upload inputs, build, and make or check a MACRO case | [Build a MACRO case](build-a-case.md) |
 | Add a new input file, or a new kind of MACRO asset | [Add an input file](add-an-input-file.md) |
 | Change the pipeline's code | [Developer](developer.md) |

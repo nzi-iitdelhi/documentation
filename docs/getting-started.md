@@ -43,6 +43,10 @@ They explain why the code refuses to do some things that look like obvious short
     make init           # builds the local databases with the base case and 4 demo scenarios
     ```
 
+    If your work is on the pre-scenario pipeline (building the base MACRO case from PIER and
+    the NZI projections), follow [Set up locally](supply-side/prescenario/set-up-locally.md)
+    instead. A first case needs only Python and git.
+
 === "Demand-side"
 
     Use Python 3.10, 3.11 or 3.12. Python 3.13 does not work: `rumi` pins
