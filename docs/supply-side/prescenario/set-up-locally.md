@@ -15,7 +15,7 @@ each add one more piece, so install only what your work needs.
 | The pipeline's input files | Everything | Already in the repository, in `inputs/` (about 1 MB). `inputs/README.md` lists each file and its source. |
 | Julia 1.10 or newer | Checking a case, solving a case | <https://julialang.org/install/> |
 | MACRO Diagnostics (`Macro_Diagnostics-0.1.2.zip`) | Checking a case | The team's shared folder. It is not in git. |
-| The 5-region reference case (`electricity_fiveZ_2076_csv_Ref_ap`) | Checking a case against the reference; running the web app | The team's shared folder. It is not in git. |
+| The 5-region reference case (`electricity_fiveZ_2076_csv_Ref_ap`) | Checking a case against the reference | The team's shared folder. It is not in git. |
 | Node 20 or newer | The web pages | <https://nodejs.org/> |
 
 You do not need the full PIER release, the NZI projection zip or the demand-side repository.
@@ -61,8 +61,9 @@ different folder, with its own database.
 on, and the assets and nodes missing compared with the reference case.
 
 1. Install Julia.
-2. Unzip `Macro_Diagnostics-0.1.2.zip` into the repository folder, so that
-   `supply-side/Macro_Diagnostics/Project.toml` exists. Git ignores this folder.
+2. Unzip `Macro_Diagnostics-0.1.2.zip`. The package is one level down, in
+   `Macro_Diagnostics-0.1.2/Macro_Diagnostics/`. Move that inner folder into the repository,
+   so that `supply-side/Macro_Diagnostics/Project.toml` exists. Git ignores this folder.
 3. Install its packages, once:
    `julia --project=Macro_Diagnostics -e "using Pkg; Pkg.instantiate()"`.
 4. Put the reference case next to the repository, at `../electricity_fiveZ_2076_csv_Ref_ap`,
@@ -73,18 +74,8 @@ To check for errors only, without the comparison, run `make macro_check MACRO_RE
 
 ## 3. Use the web pages (adds Node)
 
-The pre-scenario pages (Inputs, Bronze + Silver, Gold) are part of the supply-side app.
-
-1. Copy the reference case to `data/electricity_fiveZ_2076_csv_Ref_ap_S1`, the folder that
-   `data/reference.txt` names. Git ignores `data/`. The app's scenario side needs this base
-   case; the pre-scenario pages do not read it.
-2. Run `make run-local`. The first run copies the base case into `data/base-case/`, builds the
-   scenario databases and installs the web packages, so it is slower.
-3. Open <http://127.0.0.1:3000/prescenario>.
-
-What the pages make is kept in `runs/prescenario-ui/`, separate from `runs/coal-example/`.
-The **Run check** button uses the same Julia, `Macro_Diagnostics/` and reference case as step
-2. [Build a MACRO case](build-a-case.md) explains each page.
+The pre-scenario pages need Node 20 or newer, and two commands, `make api` and `make ui`.
+[Set up the pre-scenario UI](set-up-the-ui.md) has the full steps, settings and checks.
 
 ## 4. Solve the case (adds a MACRO environment)
 
@@ -117,8 +108,6 @@ The full 2024 to 2076 case is large. Expect a long solve on a laptop.
 | `make prescenario` stops with a git error about the MacroEnergy.jl commit | Your checkout is older than `MACRO_COMMIT`. Run `git -C MacroEnergy.jl fetch`. |
 | `make macro_check`: `Package ... not found` | Step 2.3 was not run, or `Macro_Diagnostics/` is not in the repository folder. |
 | `make macro_check` cannot find the reference case | Put it at `../electricity_fiveZ_2076_csv_Ref_ap`, or pass `MACRO_REF=path`. |
-| `make run-local`: `reference case does not exist` | Step 3.1: the folder in `data/reference.txt` is missing. |
-| `make run-local`: `port 8002 is already in use` | Another API is running. Stop it first. |
 | The manifest says `dirty: true` | You built with uncommitted changes. That case cannot be made again from its manifest. Commit, then build the case you keep. |
 
 ## Where to go next
@@ -126,5 +115,6 @@ The full 2024 to 2076 case is large. Expect a long solve on a laptop.
 | You want to | Read |
 |---|---|
 | Understand what the pipeline does | [Pre-scenario pipeline](index.md) |
+| Set up the web pages | [Set up the pre-scenario UI](set-up-the-ui.md) |
 | Use the web pages | [Build a MACRO case](build-a-case.md) |
 | Change the code | [Developer](developer.md) |

@@ -5,7 +5,7 @@ Bronze and Silver, then build and check a MACRO case. Reviewers and experimenter
 see what a case holds and to try a change to the inputs or the case settings.
 
 The pages are at <https://supply-side.mananalabs.ai/prescenario>. To run them on your own
-machine, start the app with `make run-local` and open <http://127.0.0.1:3000/prescenario>.
+machine, follow [Set up the pre-scenario UI](set-up-the-ui.md).
 
 !!! warning "No login yet"
     Anyone with the URL can upload inputs and start jobs. Do not upload data that is not
