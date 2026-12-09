@@ -59,5 +59,6 @@ Each build is stored, and nothing is overwritten:
 | Set up the web pages on your own machine | [Set up the pre-scenario UI](set-up-the-ui.md) |
 | Upload inputs, build, and make or check a MACRO case | [Build a MACRO case](build-a-case.md) |
 | Add a new input file, or a new kind of MACRO asset | [Add an input file](add-an-input-file.md) |
+| Understand Silver, or build a translator for a new model | [Silver at a glance](silver.md), then [Silver specification](silver-spec.md) |
 | Change the pipeline's code | [Developer](developer.md) |
 | Deploy, back up or migrate the pre-scenario database | [Maintainer](../maintainer.md#pre-scenario-pipeline) |
