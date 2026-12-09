@@ -84,4 +84,4 @@ The pre-scenario pipeline makes the base model inputs from PIER and other data, 
 2. **Source priority**: the order of source kinds that DB_TO_DB uses when two sources give the same value. The highest is first.
 3. **Build**: one run that adds data to bronze or silver. Each build keeps who ran it, when, and from which commit. Earlier builds stay readable.
 4. **Gap**: a value that silver cannot give yet, because a source or a unit is missing. Gold leaves a gap empty. The fix is a row in NZI_Base_Bronze.
-5. **Base case**: the MACRO case that Andrew made by hand. The pipeline compares gold with it, but does not use it as a source.
+5. **Base case**: the MACRO case that was made by hand. The pipeline compares gold with it, but does not use it as a source.
