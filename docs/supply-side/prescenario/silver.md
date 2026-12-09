@@ -20,7 +20,7 @@ Silver is the one clean copy of the model inputs. It holds one value for each pa
 ```
 
 1. Silver reads only Bronze.
-2. Gold reads only Silver. A translator never reads Bronze or the input files.
+2. Gold reads only Silver. A translator does not read Bronze. The one exception is the demand files, which go directly into the case.
 
 ## 2. What Silver holds
 
@@ -37,12 +37,12 @@ Silver is the one clean copy of the model inputs. It holds one value for each pa
 1. A value is found by its key: parameter, technology, place, other end of a link, build year (vintage), year, season and hour of the day.
 2. A key part that is empty means "every one". For example, a value with no year holds for every year.
 3. When two sources give the same value, a fixed priority picks one. A hand fix wins over a projection, and a projection wins over PIER.
-4. A value given for a region or the country also holds for each state in it, unless the state has its own value. Capacities and other totals are the exception: they stay at the place they were given for, because a copy to each state would count them many times.
+4. A value given for a region or the country can also hold for each state in it. When the state and the region both have a value, the source priority decides first, then the nearest place. Capacities and other totals are the exception: they stay at the place they were given for, because a copy to each state would count them many times.
 
 ## 4. One vocabulary, base units
 
 1. The parameter names are the PIER names, plus names for derived values (for example `NetHeatRate` or `OvernightCapex`).
-2. Each value is in the base unit of its dimension: MW, MWh, t, m3, Million Rupees, km, year. A model translator converts to the unit that its model needs.
+2. Each value is in the base unit of its dimension: MW, MWh, t, m3, Million Rupees, km, year. Each row also gives its unit. A model translator converts to the unit that its model needs.
 3. A new model's parameter that means the same as a Silver parameter is not a new Silver parameter. The translator maps the name.
 4. A new model's parameter that has no Silver equivalent becomes a new parameter in the same `silver_NZI` table.
 
@@ -58,7 +58,7 @@ Next to the value and its unit, each row tells:
 ## 6. Builds keep history
 
 1. Each build of Silver is kept. Nothing is overwritten.
-2. A build stores only the values that changed since its parent build. This keeps the database small and makes "what changed" quick to show.
+2. A build stores only the values that changed since its parent build. This keeps the database small, and the "View changes" page shows the changes between two builds.
 3. Builds can branch from any earlier build, like commits in git.
 
 ## 7. What a new model builder does

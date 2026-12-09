@@ -13,8 +13,10 @@ Silver (NZI_Base_Silver) is the model-neutral layer of the pre-scenario pipeline
 
 1. **One vocabulary.** Silver has one value table, `silver_NZI`, for every model. It does not have one table per model.
 2. **Names.** A parameter name is a PIER name, a derived name (section 6) or the name of a model parameter that has no equivalent in Silver.
-3. **Model names stay in Gold.** If a model parameter means the same as a Silver parameter, its translator maps the name. The model's field names, asset types, commodity names and defaults are in `gold/<model>`. They are never in Silver.
-4. **Base units.** Each value is in the base unit of its dimension (section 5). One parameter therefore has one unit, and any model can convert it.
+3. **Model names stay in Gold.** If a model parameter means the same as a Silver parameter, its translator maps the name. The model's field names, asset types and commodity names are in `gold/<model>`.
+
+    NOTE: There is one exception today. MACRO defaults (technology `ThermalPower`, source kind `macro default`) and MACRO case settings (technology `MACRO`, source kind `macro case`) are rows in Silver. They come into Bronze from MacroEnergy.jl and from migrations, so they have a source and a history like any other value. A translator for another model does not read them.
+4. **Base units.** Each value from a source is in the base unit of its dimension (section 5). A derived value is in the unit of its rule (section 6). This is a base unit for every rule except `StorageDuration`, which is in `hour`. Each row gives its unit, so a reader converts with `Lookup.number` and does not assume a unit.
 5. **One value per key.** When two sources give the same value, the source priority picks one (section 4.2).
 6. **Silver reads only Bronze.** Gold reads only Silver. The one exception is the demand files, which go directly into the case.
 7. **Gaps stay empty.** A value that Silver cannot give is stored as `NULL`. It is never stored as 0.
@@ -53,7 +55,7 @@ One row for each Silver build.
 
 ### 3.2 `silver_NZI`
 
-One row for each value. The key is `parameter, technology, location, to_location, vintage, year, season, day_slice`. The other columns are the value and its history.
+One row for each value. The key is `parameter, technology, location, to_location, vintage, year, season, day_slice`. The other columns are the value and its history. The table gives the columns in the order of the table and of `silver/schemas/nzi.py: COLUMNS`, with `build` first.
 
 | Column | Type | Key | Meaning |
 |---|---|---|---|
@@ -61,20 +63,20 @@ One row for each value. The key is `parameter, technology, location, to_location
 | `parameter` | text | yes | The Silver parameter name. |
 | `technology` | text | yes | A PIER technology (`EG_COAL`), a carrier (`ELECTRICITY`, `NATGAS`), `ALL` for a value of no technology, `ThermalPower` for a value of every thermal generator, or `MACRO` for a MACRO case setting. |
 | `location` | text | yes | A place in `silver_places`, or `''` for no place. For a link, the place where the link starts. |
-| `to_location` | text | yes | For a link, the place where the link ends. `''` for a value that is not a link. |
 | `vintage` | int | yes | The build year of the plant. `NULL`: every build year. |
 | `year` | int | yes | The year the value applies to. `NULL`: every year. |
 | `season` | text | yes | A PIER season (`S01Apr` ...). `NULL`: every season. |
 | `day_slice` | text | yes | A PIER day slice (`H00` ...). `NULL`: every hour. |
 | `value` | text | | The value as text. `NULL` is a gap. |
-| `unit` | text | | The base unit of the value (section 5). `''` for a name, a flag or a value with no unit. |
-| `type` | text | | How to read `value`: `int`, `float`, `bool` or `text`. |
+| `unit` | text | | The unit of the value: a base unit (section 5), or the unit of a derived rule (section 6). `''` for a name, a flag or a value with no unit. |
 | `source_kind` | text | | The kind of the Bronze source that gave the value (section 4.2), or `derived` for a calculated value. |
 | `source_id` | int | | The Bronze source (`bronze_sources.id`). `NULL` for a derived value. |
 | `from_location` | text | | The place the source gave the value for. When a reader copies a value down to a state, this is the place it was copied from. |
 | `origin` | text | | How the row got its value: `native`, `copied down` or `derived` (section 3.3). |
 | `step` | text | | For a derived value: the workbook cell or script step that the formula replaces. `''` otherwise. |
 | `inputs` | text | | For a derived value: the Silver parameters that the formula read, separated by spaces. `''` otherwise. |
+| `type` | text | | How to read `value`: `int`, `float`, `bool` or `text`. |
+| `to_location` | text | yes | For a link, the place where the link ends. `''` for a value that is not a link. |
 
 Silver has no day type. A Bronze value with a day type other than empty or `ALLDAYS` stops the build, until a rule for it is added.
 
@@ -173,8 +175,8 @@ When two Bronze sources give a value for the same key, the source kind with the 
 | 4 | `macro case` | A MACRO case setting. |
 | 5 | `PIER` | PIER 2.1. |
 | 6 | `macro default` | A default from MacroEnergy.jl. |
-| — | `derived` | A formula. It fills only a key that no source gives. |
-| 7 | `base case copy` | A value copied from the base case because no source gives it. Any source or formula replaces it. |
+| — | `derived` | A formula. It runs only at a key that has no value. Its rank matters only in `Lookup`, when a derived value and a base case copy are at different places (section 8.2). |
+| 7 | `base case copy` | A value copied from the base case because no source gives it. Any source replaces it. A formula does not run at a key that has a copy. |
 
 A Bronze column whose name differs from the Silver name is renamed first, through `SAME_AS` in its input file module. Priority can therefore choose between sources that name the same quantity in different ways.
 
@@ -218,17 +220,18 @@ Each value has a variable type in `bronze_variable_types` (`common/levels.py`):
 
 1. Each part of a unit is changed to its base unit. For example, `Million Rupees / GW / year` becomes `Million Rupees / MW / year`, and `PJ / MT` becomes `MWh / t`.
 2. A converted value is stored as a `float`. Any other value keeps the type that Bronze gave it.
-3. A currency year is not a unit. The change from 2020 rupees to 2024 rupees is a formula, with the inflator from Bronze. Derived money values are in 2024 rupees.
-4. Units that are not a scale of a dimension stay as given (`KEEP`), for example `2024Rs per 2020Rs`.
-5. `convert` stops with an error if the two units have different dimensions, for example `MW` and `MWh`.
+3. Section 5 applies to values from a source. A derived value has the unit of its rule (section 6).
+4. A currency year is not a unit. The change from 2020 rupees to 2024 rupees is a formula, with the inflator from Bronze. Derived money values are in 2024 rupees.
+5. Units that are not a scale of a dimension stay as given (`KEEP`), for example `2024Rs per 2020Rs`.
+6. `convert` stops with an error if the two units have different dimensions, for example `MW` and `MWh`.
 
 ## 6. Derived values
 
 A derived value is a quantity that any model needs, calculated from other Silver values. It replaces the model-free part of a workbook formula. The model part of the formula (field names, asset types, periods) stays in Gold.
 
-1. A formula fills only a key that no source gives. If a projection gives the value, the formula does not run.
+1. A formula runs only at a key that has no value yet. If a projection gives the value, the formula does not run.
 2. Each derived row has `origin` and `source_kind` `derived`, the `step` it replaces and the `inputs` it read.
-3. If an input is missing, the derived value is a gap (`NULL`).
+3. Some rules give a gap (`NULL`) when an input is missing: `OvernightCapex`, `EmissionRate`, the capacity bounds, the storage, fuel and unmet demand values, and link costs. The other rules (for example `NetHeatRate` and `InServiceCapacity`) need all their inputs. A missing input stops the build.
 
 | Parameter | For | Formula | Unit |
 |---|---|---|---|
@@ -270,7 +273,7 @@ To add a derived value, add a rule to `RULES` (or the other rule tables) in `sil
 
 | Key | What it holds |
 |---|---|
-| `NZI` | The `silver_NZI` rows (`read`), as tuples in the column order of section 3.2, without `build`. Rows at a state include the values copied down to it. Rows at a region, the country or no place are also kept. |
+| `NZI` | The `silver_NZI` rows (`read`), as tuples in the order of `silver/schemas/nzi.py: COLUMNS` (section 3.2 without `build`). Use `dict(zip(COLUMNS, row))` to read a row by name. Rows at a state include the values copied down to it. Rows at a region, the country or no place are also kept. |
 | `variable_types` | `{(table, name): (type, weight)}` from `bronze_variable_types` |
 | `places` | `{id: (level, parent)}` |
 | `links` | `[(location, to_location, carrier)]` |
