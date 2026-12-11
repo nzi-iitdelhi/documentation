@@ -116,7 +116,7 @@ setting is one line. Restart `make run-local` after you change it.
 
 | Setting | When you need it | Example line |
 |---|---|---|
-| `MACROENERGY_DIR` | To run with your own MacroEnergy.jl repository | `MACROENERGY_DIR = /path/to/MacroEnergy.jl` |
+| `MACROENERGY_DIR` | To run with your own MacroEnergy.jl repository ([details](set-up-the-ui.md#use-your-own-macroenergyjl)) | `MACROENERGY_DIR = /path/to/MacroEnergy.jl` |
 | `GRB_LICENSE_FILE` | The licence is not in a folder from the table above | `export GRB_LICENSE_FILE = /path/to/gurobi.lic` |
 | `GUROBI_PROJECT` | You already have a Julia environment with MacroEnergy and Gurobi that works | `export GUROBI_PROJECT = /path/to/your/env` |
 | `JULIA` | `julia` is not on the PATH | `export JULIA = /path/to/julia` |
