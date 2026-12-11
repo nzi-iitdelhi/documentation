@@ -83,6 +83,7 @@ nav:
           - Add an input file: supply-side/prescenario/add-an-input-file.md
           - Silver at a glance: supply-side/prescenario/silver.md
           - Silver specification: supply-side/prescenario/silver-spec.md
+          - Silver parameters: supply-side/prescenario/silver-parameters.md
           - Developer: supply-side/prescenario/developer.md
       - Developer:
           - supply-side/developer/index.md

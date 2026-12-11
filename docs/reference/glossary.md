@@ -45,10 +45,10 @@ fuller, more precise vocabulary, including its table names and conventions, on t
 | **Seed database** | The starting DuckDB file for a demand-side run, fetched with `nzi-pipeline pull-seed`. |
 | **Sensitivity** | A set of variations around a scenario's active version, used to show how robust a result is. It produces one run per combination of amounts. |
 | **Sensitivity param** | A named, reusable list of amounts for a sensitivity: a parameter, an operation, the amounts and a scope. It used to be called a *sweep* or *SweepParam*. |
-| **Silver** | The second pre-scenario layer: one clean value per parameter, technology, place, vintage and year, in base units. |
+| **Silver** | The second pre-scenario layer: one clean value per parameter, technology, place, link, vintage, year, season and day slice, in base units, for every model. See [Silver at a glance](../supply-side/prescenario/silver.md). |
 | **Soft delete** | Deleting a row only marks it with `is_deleted`. Nothing is removed, and deleted items can be restored from the Trash. |
 | **STC, ELS, TSR, SEC, NC, UP** | Terms in RUMI's demand formula. See [Developer (demand-side)](../demand-side/developer.md). |
-| **Translator** | Code that writes one model's files from Silver. MACRO has one translator per kind of asset, in `gold/macro/assets/`. |
+| **Translator** | The code that writes one model's input files from Silver: one per model, in `gold/` (`gold/macro/`, `gold/rumi.py`). Inside the MACRO translator, each kind of asset has its own module in `gold/macro/assets/`. |
 | **Tunable (`TUNABLE`)** | The short list of constants a demand-side `run.yaml` is allowed to override. |
 
 ## Sector codes

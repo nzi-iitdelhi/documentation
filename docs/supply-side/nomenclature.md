@@ -66,7 +66,7 @@ The pre-scenario pipeline makes the base model inputs from PIER and other data, 
 1. **Bronze**: the values as each source gives them, with their units and their source. Bronze has no formulas.
 2. **PIER2.1_Bronze**: the part of bronze that comes from PIER 2.1.
 3. **NZI_Base_Bronze**: the part of bronze that does not come from PIER. It holds fixes to PIER data, extensions of PIER data (for example years after 2041), and data that is not in PIER.
-4. **NZI_Base_Silver**: one value for each parameter, technology, place, link, vintage, year, season and day slice, selected from bronze. It is one table (`silver_NZI`) for every model, with one vocabulary (PIER names, plus names for derived values) and base units. A model's own names and units are in gold. See [Silver at a glance](prescenario/silver.md) and the [Silver specification](prescenario/silver-spec.md).
+4. **NZI_Base_Silver**: one value for each parameter, technology, place, link, vintage, year, season and day slice, selected from bronze. It is one value table (`silver_NZI`) for every model, with one vocabulary (PIER names, plus names for derived values) and base units, and the network tables (places, links, ports). A model's own names for Silver parameters are in gold. A model parameter with no Silver equivalent, also a model's own default or setting, becomes a Silver row. See [Silver at a glance](prescenario/silver.md) and the [Silver specification](prescenario/silver-spec.md).
 5. **Gold**: the input files of one model (for example a MACRO case folder), written only from silver.
 
 ### 6.2 Steps
@@ -80,8 +80,8 @@ The pre-scenario pipeline makes the base model inputs from PIER and other data, 
 
 ### 6.3 Other Terms
 
-1. **Source kind**: the type of a bronze source: hand fix, projection, assumption, macro case, PIER, macro default or base case copy.
+1. **Source kind**: the type of a bronze source: hand fix, projection, assumption, macro case, PIER, macro default or base case copy. A value that a Silver formula calculates has the kind `derived`.
 2. **Source priority**: the order of source kinds that DB_TO_DB uses when two sources give the same value. The highest is first.
 3. **Build**: one run that adds data to bronze or silver. Each build keeps who ran it, when, and from which commit. Earlier builds stay readable.
 4. **Gap**: a value that silver cannot give yet, because a source or a unit is missing. Gold leaves a gap empty. The fix is a row in NZI_Base_Bronze.
-5. **Base case**: the MACRO case that was made by hand. The pipeline compares gold with it, but does not use it as a source.
+5. **Base case**: the MACRO case that was made by hand. The pipeline compares gold with it. It is not a source of values, with one exception: a value that no source gives is copied from it as a `base case copy`, with the lowest priority.

@@ -19,7 +19,7 @@ case back to the file and row it came from, and rebuild the case from its manife
   Bronze build       every value as its source gives it, with its unit and source
       │  DB_TO_DB (pick one value per key), derive (calculated values, base units)
       ▼
-  Silver build       one value per parameter, technology, place, vintage and year
+  Silver build       one value per parameter, technology, place, link, vintage, year, season and hour
       │  settings chosen on the Gold page (regions, periods, solver, policy)
       ▼
   Gold: MACRO case   a case folder + manifest.json, checked with MACRO Diagnostics
@@ -34,7 +34,7 @@ page:
 | Layer | What it holds | Rule |
 |---|---|---|
 | **Bronze** | Each input value exactly as given, with its unit and source file | No formulas. A file can be written back byte for byte. |
-| **Silver** | One value per parameter, technology, place, vintage and year, in base units (MW, MWh, t, Million Rupees, year) | One vocabulary for every model. When two sources give a value, a fixed priority picks one. |
+| **Silver** | One value per parameter, technology, place, link, vintage, year, season and hour, in base units (MW, MWh, t, Million Rupees, year) | One vocabulary for every model. When two sources give a value, a fixed priority picks one. |
 | **Gold** | The input files of one model, for example a MACRO case folder | Written only from Silver. The model's own names and units live here. |
 
 ## Builds keep history
@@ -59,6 +59,6 @@ Each build is stored, and nothing is overwritten:
 | Set up the web pages on your own machine | [Set up the pre-scenario UI](set-up-the-ui.md) |
 | Upload inputs, build, and make or check a MACRO case | [Build a MACRO case](build-a-case.md) |
 | Add a new input file, or a new kind of MACRO asset | [Add an input file](add-an-input-file.md) |
-| Understand Silver, or build a translator for a new model | [Silver at a glance](silver.md), then [Silver specification](silver-spec.md) |
+| Understand Silver, or build a translator for a new model | [Silver at a glance](silver.md), then [Silver specification](silver-spec.md) and [Silver parameters](silver-parameters.md) |
 | Change the pipeline's code | [Developer](developer.md) |
 | Deploy, back up or migrate the pre-scenario database | [Maintainer](../maintainer.md#pre-scenario-pipeline) |

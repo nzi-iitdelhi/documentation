@@ -5,7 +5,8 @@ Silver is the one clean copy of the model inputs. It holds one value for each pa
 ## Purpose and scope
 
 1. This page gives the idea of Silver in a few minutes. It is for a person who builds a translator for a new model.
-2. For each column, rule and table, read the [Silver specification](silver-spec.md).
+2. For each column, rule and table, and for the contract a translator must meet, read the [Silver specification](silver-spec.md). For the list of parameters, read [Silver parameters](silver-parameters.md).
+3. Terms such as PIER, vintage and day slice are defined at the top of the specification.
 
 ## 1. Where Silver sits
 
@@ -44,7 +45,7 @@ Silver is the one clean copy of the model inputs. It holds one value for each pa
 1. The parameter names are the PIER names, plus names for derived values (for example `NetHeatRate` or `OvernightCapex`).
 2. Each value is in the base unit of its dimension: MW, MWh, t, m3, Million Rupees, km, year. Each row also gives its unit. A model translator converts to the unit that its model needs.
 3. A new model's parameter that means the same as a Silver parameter is not a new Silver parameter. The translator maps the name.
-4. A new model's parameter that has no Silver equivalent becomes a new parameter in the same `silver_NZI` table.
+4. A new model's parameter that has no Silver equivalent becomes a new parameter in the same `silver_NZI` table. This holds also for the model's own defaults and settings ([specification, section 9.3](silver-spec.md#93-a-model-field-with-no-silver-equivalent)).
 
 ## 5. Each value keeps its history
 
@@ -63,9 +64,10 @@ Next to the value and its unit, each row tells:
 
 ## 7. What a new model builder does
 
-1. Load a Silver build with `silver/repository.py: load`. It gives the values as each state reads them, the places, the links and the ports.
-2. Read values with `Lookup`, in the unit that your model needs.
-3. Map Silver names to your model's names in your own translator. Do not add these names to Silver.
-4. Write your model's files, and compare them with a known case of your model.
+1. Make a Silver build and load it ([specification, section 8.1](silver-spec.md#81-get-a-silver-build)).
+2. Read values with `Lookup`, in the unit that your model needs ([section 8.3](silver-spec.md#83-lookup)).
+3. Map Silver names to your model's names in your own translator. Do not add the model's names for Silver parameters to Silver.
+4. Meet the translator contract: the `translate` signature, the report rows, and the entry in `pipeline.py: TRANSLATORS` ([section 9.1](silver-spec.md#91-translator-contract)).
+5. Write your model's files, and compare them with a known case of your model.
 
-For an example, read `gold/rumi.py` (about 60 lines). It writes one Rumi file from Silver.
+For an example, read `gold/rumi.py`, the reference translator ([section 9.2](silver-spec.md#92-the-reference-translator)). It writes one Rumi file from Silver.
