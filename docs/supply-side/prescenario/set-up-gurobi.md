@@ -3,10 +3,54 @@
 This page tells you how to set up a computer so that **Run in Gurobi** on the Gold page can solve
 a MACRO case. You need Julia and a Gurobi licence. You do not need to install the Gurobi
 software yourself: the first run downloads it into a Julia environment. The steps are for
-Windows, macOS and Linux.
+Windows, macOS and Linux. If you already run MACRO with Gurobi, see
+[If you already run MACRO with Gurobi](#if-you-already-run-macro-with-gurobi).
 
 The deployed server does not run cases. Do these steps on your own computer, where you run the
 pre-scenario pages with `make run-local`.
+
+## If you already run MACRO with Gurobi
+
+If you already solve MACRO cases with Gurobi from Julia, use your own Julia environment. Then
+the run uses your MacroEnergy.jl, your Gurobi version and your licence as they are, and nothing
+is downloaded.
+
+1. Find the folder of your Julia environment. It is the folder you give to `--project` when
+   you run a case, and it holds a `Project.toml` that lists MacroEnergy and Gurobi. If you run
+   `julia run.jl` without `--project`, it is your default environment:
+
+    | System | Default environment folder |
+    |---|---|
+    | Windows | `C:/Users/<you>/.julia/environments/v1.x` |
+    | macOS | `/Users/<you>/.julia/environments/v1.x` |
+    | Linux | `/home/<you>/.julia/environments/v1.x` |
+
+    Replace `v1.x` with your Julia version, for example `v1.11`.
+
+2. Check that the environment can load both and finds your licence:
+
+    ```
+    julia --project=/path/to/your/env -e "using MacroEnergy, Gurobi; Gurobi.Env()"
+    ```
+
+    It prints the licence type (for example `Academic license`). If it prints an error, fix
+    that first, as you would for your own runs.
+
+3. In `supply-side/local.mk`, add this line (create the file if it is not there):
+
+    ```
+    export GUROBI_PROJECT = /path/to/your/env
+    ```
+
+4. Restart `make run-local`, then click **Run in Gurobi** on a case.
+
+With `GUROBI_PROJECT`, the run uses the MacroEnergy.jl of your environment. `MACROENERGY_DIR`
+does not change it. To run a different MacroEnergy.jl, point your environment at it:
+start `julia --project=/path/to/your/env`, then type
+`using Pkg; Pkg.develop(path="/path/to/MacroEnergy.jl")`.
+
+If you have a Gurobi licence but no Julia environment with MacroEnergy, follow the steps below
+and skip step 2: the run finds your licence by itself.
 
 ## 1. Install Julia
 
