@@ -117,7 +117,7 @@ The case page has it too. It solves the case on your own machine with the `run_G
 in the case.
 
 1. The run uses the MacroEnergy.jl at `MACROENERGY_DIR`. To use your own working repository,
-   put `MACROENERGY_DIR = /path/to/MacroEnergy.jl` in `local.mk`, then restart the API.
+   see [Use your own MacroEnergy.jl](set-up-the-ui.md#use-your-own-macroenergyjl).
 2. You need Julia and your own Gurobi licence. [Set up Gurobi](set-up-gurobi.md) has the
    steps for Windows, macOS and Linux.
 3. The first run makes a Julia environment, `gurobi_env/`, with that MacroEnergy.jl and Gurobi.
