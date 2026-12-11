@@ -115,11 +115,12 @@ An empty value cell is not stored.
 
 ## 4. Silver
 
-1. `silver/db_to_db.py` makes one value per parameter, technology, place and time.
-2. When two sources give the same value, `PRIORITY` picks the source: hand fix, projection, assumption, macro case, PIER, macro default, base case copy.
-3. Only the technologies in `TECHNOLOGIES` come into Silver. A new technology must be in one of the lists.
-4. `silver/derive.py: RULES` holds the calculated values: `{Silver parameter: (function, unit, workbook cell)}`. The function takes `(p, state, vintage, year)` and reads other values through `p.number(...)`.
-5. Silver keeps each value in the base unit of its dimension (MW, MWh, t, Million Rupees, year).
+The [Silver specification](silver-spec.md) defines Silver. The parts that a change most often touches:
+
+1. A new technology: `silver/db_to_db.py: TECHNOLOGIES` ([section 4.1](silver-spec.md#41-which-technologies-come-in)).
+2. Source priority: `PRIORITY` ([section 4.2](silver-spec.md#42-source-priority)).
+3. A derived value: the rule tables and functions of `silver/derive.py`. `RULES` runs for thermal generators only ([section 6.1](silver-spec.md#61-where-a-rule-goes)).
+4. A new model: the translator contract ([section 9](silver-spec.md#9-adding-a-model)).
 
 ## 5. Gold: MACRO translators
 
