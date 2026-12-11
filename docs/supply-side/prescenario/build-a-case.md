@@ -95,6 +95,39 @@ assets and nodes missing compared with the reference. Any other case is checked 
 only, because its differences from the reference are expected. The check's HTML reports
 (**assets**, **nodes**, **topology**) open from the table.
 
+## Values vs reference
+
+When a case is built, each value in it is compared with the reference case (`MACRO_REF`). The
+check cell shows the result as a link: **Values vs reference: N differ, M only in reference**.
+
+1. The link opens one page. It gives the counts, then the biggest groups of differences by
+   file and field, with three examples each (id: reference value, case value).
+2. Differences that come only from rounding are left out of the count. The reference keeps 4
+   decimals.
+3. **Download every value (CSV)** gives every compared value with its status.
+4. A case built before this comparison existed, or built when no reference folder was found,
+   has no comparison. Build the case again to get one.
+
+This comparison checks values. MACRO Diagnostics (**Run check**) checks structure. Use both.
+
+## Run in Gurobi
+
+The case page (**Open case** in the menu of a case) has a **Run in Gurobi** button. It solves
+the case on your own machine with the `run_Gurobi.jl` file in the case.
+
+1. The run uses the MacroEnergy.jl at `MACROENERGY_DIR`. To use your own working repository,
+   put `MACROENERGY_DIR = /path/to/MacroEnergy.jl` in `local.mk`, then restart the API.
+2. You need your own Gurobi licence on the machine.
+3. The first run makes a Julia environment, `gurobi_env/`, with that MacroEnergy.jl and Gurobi.
+   This takes some minutes. To use an environment you already have, set `GUROBI_PROJECT` to
+   its folder.
+4. The run solves a copy of the case, in `cases/<id>/gurobi/`. The case folder stays as built.
+5. **log (live)** shows the solve while it runs. When it is done, **Download results** gives
+   the results folder as a zip.
+6. Only one job runs at a time. Builds and checks wait until the solve ends.
+
+The deployed server does not run cases. Use this button on your own machine.
+
 ## From the command line
 
 The same pipeline runs without the app:
