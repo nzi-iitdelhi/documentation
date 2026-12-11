@@ -112,8 +112,9 @@ This comparison checks values. MACRO Diagnostics (**Run check**) checks structur
 
 ## Run in Gurobi
 
-The case page (**Open case** in the menu of a case) has a **Run in Gurobi** button. It solves
-the case on your own machine with the `run_Gurobi.jl` file in the case.
+Each case in the **Cases** table has a **Run in Gurobi** button, in the **Gurobi run** column.
+The case page has it too. It solves the case on your own machine with the `run_Gurobi.jl` file
+in the case.
 
 1. The run uses the MacroEnergy.jl at `MACROENERGY_DIR`. To use your own working repository,
    put `MACROENERGY_DIR = /path/to/MacroEnergy.jl` in `local.mk`, then restart the API.

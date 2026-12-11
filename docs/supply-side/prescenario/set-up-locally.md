@@ -100,7 +100,7 @@ MacroEnergy.jl already uses it.
 
 The full 2024 to 2076 case is large. Expect a long solve on a laptop.
 
-To solve a case with Gurobi from the web pages, use **Run in Gurobi** on the case page. See
+To solve a case with Gurobi from the web pages, use **Run in Gurobi** in the Gold **Cases** table. See
 [Build a MACRO case](build-a-case.md#run-in-gurobi).
 
 ## When something goes wrong
