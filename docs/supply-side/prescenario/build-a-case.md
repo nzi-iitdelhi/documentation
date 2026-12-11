@@ -118,7 +118,8 @@ in the case.
 
 1. The run uses the MacroEnergy.jl at `MACROENERGY_DIR`. To use your own working repository,
    put `MACROENERGY_DIR = /path/to/MacroEnergy.jl` in `local.mk`, then restart the API.
-2. You need your own Gurobi licence on the machine.
+2. You need Julia and your own Gurobi licence. [Set up Gurobi](set-up-gurobi.md) has the
+   steps for Windows, macOS and Linux.
 3. The first run makes a Julia environment, `gurobi_env/`, with that MacroEnergy.jl and Gurobi.
    This takes some minutes. To use an environment you already have, set `GUROBI_PROJECT` to
    its folder.
