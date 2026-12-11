@@ -250,7 +250,7 @@ Each value has a variable type in `bronze_variable_types` (`common/levels.py`):
 6. `convert` stops with `ValueError` if the two units have different dimensions, for example `MW` and `MWh`.
 7. **Currency year.** A currency year is not a unit, and Silver does not store it. The unit `Million Rupees` does not tell which year's rupees a value is in. What is known:
     1. PIER `FixedOM` is in 2020 rupees. The `FixedOMCost` rule changes it to 2024 rupees with `Inflator_2020Rs_to_2024Rs`.
-    2. `OvernightCapex` (from the NZI projections) and the link `OvernightCapex` are in 2024 rupees.
+    2. The link `OvernightCapex` is in 2024 rupees (its formula inflates the line costs to 2024). The thermal `OvernightCapex` is the NZI projection as given, and Silver does not record the currency year of the projection.
     3. `FuelPrice1`, `FuelPrice2` and `UnmetDemandPrice` use the PIER prices with no inflator, as the workbook does.
     4. For any other money value, the currency year is that of its source. Check the source before you mix it with a value from another source.
 
@@ -419,8 +419,8 @@ A derived value in the state `WB`, and the native value it read, from one Silver
 ### 9.1 Translator contract
 
 1. **Where.** `gold/<model>.py`, or `gold/<model>/` with `translate` in its `__init__.py`.
-2. **Signature.** `translate(silver, dest, **extra) -> list[dict]`. `silver` is the dict from `load`. `dest` is the folder to write the model's files into. `extra` holds options of your own, with defaults.
-3. **Return value.** A list of report rows, at least one, each made with `common/report.py: compare(file, id, field, gold, existing)`. A row compares one value that the translator wrote (`gold`) with the value in a known input of the model (`existing`). `pipeline.run` writes the rows to `gold/<model>.report.csv`. Give `...` as `gold` for a field that the translator does not write, and `None` for a gap.
+2. **Signature.** `translate(silver, dest, **extra) -> list[dict]`. `silver` is the dict from `load`. `dest` is the folder to write the model's files into. The translator creates it (`mkdir(parents=True, exist_ok=True)`): `pipeline.run` does not, and it then writes `manifest.json` into it. `extra` holds options of your own, with defaults.
+3. **Return value.** A list of report rows, each made with `common/report.py: compare(file, id, field, gold, existing)`. A row compares one value that the translator wrote (`gold`) with the value in a known input of the model (`existing`). `pipeline.run` writes the rows to `gold/<model>.report.csv`. Give `...` as `gold` for a field that the translator does not write, and `None` for a gap.
 4. **Registration.** Add the translator to `pipeline.py: TRANSLATORS`. `python -m supply_side.prescenario <dest> --models <model>` then runs it, and `pipeline.run` writes `manifest.json` (the commit and the Bronze and Silver builds) next to its files.
 5. **Reading.** Read Silver only through `silver` and `Lookup`. Call `Lookup.forget()` in a `finally`.
 6. **Checks.** Check every output row against a schema in `gold/schemas/<model>.py` (`common/value_types.py: validate`) before any file is written. A bad row raises `SchemaError`, and no file is written.
@@ -456,8 +456,8 @@ It reads `PIER Default Data` only to fill the `existing` column of its report.
 
 1. If a source file gives it, add the file to Bronze ([Add an input file](add-an-input-file.md)). Silver then reads it under its own name.
 2. If it is a calculation from Silver values that any model can use, add a derived rule (section 6.1).
-3. If it is a choice of the model (a default or a setting), add it as a `bronze_nzi_base` row in a new migration, with source kind `assumption` and the model's name as the technology. Add that name to `TECHNOLOGIES` (section 4.1). The MACRO case settings are made this way.
-4. Do not keep a value in the translator's code. A value in Silver has a source and a history; a value in code has neither.
+3. If it is a choice of the model (a default or a setting), add it as a `bronze_nzi_base` row in a new migration, with source kind `assumption` and the model's name as the technology. Add that name to `TECHNOLOGIES` (section 4.1). The MACRO case settings are `bronze_nzi_base` rows in the same way, with their own source kind, `macro case`.
+4. A value that changes the model's results belongs in Silver, not in the translator's code: a value in Silver has a source and a history, and a value in code has neither. The translator's code keeps only how it writes the model: names, file layout, and choices of the case such as the number of regions (the MACRO translator's `CASE`).
 
 ### 9.4 Regions and periods
 
@@ -471,7 +471,7 @@ Demand is the one input that does not come through Silver. The files are in `inp
 
 ### 9.6 Test it
 
-1. Add a test to `tests/prescenario/test_prescenario.py`. The test class `CoalPipelineTests` makes one Bronze and Silver build in `setUpClass` and runs each translator on it. `test_rumi_puts_silver_back_in_pier_units` is the pattern: run the translator, and check its report rows.
+1. Add a test to `tests/prescenario/test_prescenario.py`. The test class `CoalPipelineTests` makes one Bronze and Silver build in `setUpClass`, and calls `macro.translate` and `rumi.translate` on it by name. Add a call to your translator there, and a test that checks its report rows, as `test_rumi_puts_silver_back_in_pier_units` does.
 2. Run `make prescenario_test`.
 3. Compare the output with a known case of the model, through the report rows.
 

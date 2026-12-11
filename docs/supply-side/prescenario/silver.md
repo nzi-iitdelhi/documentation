@@ -43,7 +43,7 @@ Silver is the one clean copy of the model inputs. It holds one value for each pa
 ## 4. One vocabulary, base units
 
 1. The parameter names are the PIER names, plus names for derived values (for example `NetHeatRate` or `OvernightCapex`).
-2. Each value is in the base unit of its dimension: MW, MWh, t, m3, Million Rupees, km, year. Each row also gives its unit. A model translator converts to the unit that its model needs.
+2. Each value from a source is in the base unit of its dimension: MW, MWh, t, m3, Million Rupees, km, year. A derived value is in the unit of its rule (for example `StorageDuration` in hours). Each row gives its unit. A model translator converts to the unit that its model needs.
 3. A new model's parameter that means the same as a Silver parameter is not a new Silver parameter. The translator maps the name.
 4. A new model's parameter that has no Silver equivalent becomes a new parameter in the same `silver_NZI` table. This holds also for the model's own defaults and settings ([specification, section 9.3](silver-spec.md#93-a-model-field-with-no-silver-equivalent)).
 
