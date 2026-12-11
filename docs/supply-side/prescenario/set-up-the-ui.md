@@ -137,8 +137,50 @@ MACRO_REF=/path/to/electricity_fiveZ_2076_csv_Ref_ap make api
 |---|---|---|
 | `MACRO_REF` | The folder `electricity_fiveZ_2076_csv_Ref_ap` | The folder next to `supply-side` |
 | `MACRO_DIAGNOSTICS_DIR` | The folder `Macro_Diagnostics` | `supply-side/Macro_Diagnostics` |
+| `MACROENERGY_DIR` | A MacroEnergy.jl repository (see [Use your own MacroEnergy.jl](#use-your-own-macroenergyjl)) | `supply-side/MacroEnergy.jl` |
 | `JULIA` | The Julia program | `julia` |
 | `PRESCENARIO_UI_ROOT` | Where the pages save your work | `supply-side/runs/prescenario-ui` |
+
+## Use your own MacroEnergy.jl
+
+`MACROENERGY_DIR` tells the pages which MacroEnergy.jl repository to use. By default it is
+`supply-side/MacroEnergy.jl`, which `make setup` clones. Set it to use a repository you
+already work in, for example one next to `supply-side`.
+
+### What it changes
+
+| Part of the pages | How it uses the repository |
+|---|---|
+| **Bronze + Silver** (a full build) | Reads MACRO's default values from the repository at one fixed commit (see below). Your own changes in the repository do not change them. |
+| **Run check** | MACRO Diagnostics reads the repository as it is now, with your changes. |
+| **Run in Gurobi** | Runs the case with the repository as it is now, with your changes. With `GUROBI_PROJECT` set, it uses the MacroEnergy.jl of that environment instead ([Set up Gurobi](set-up-gurobi.md#if-you-already-run-macro-with-gurobi)). |
+
+### How to set it
+
+1. In the `supply-side` folder, open `local.mk`. Create the file if it is not there. Git
+   ignores it.
+2. Add this line, with the path to your repository:
+
+    ```
+    MACROENERGY_DIR = /path/to/MacroEnergy.jl
+    ```
+
+    On Windows, write the path with forward slashes, for example `C:/work/MacroEnergy.jl`.
+
+3. Make sure the repository has the fixed commit. Run this once, and again after you make a
+   new clone:
+
+    ```
+    git -C /path/to/MacroEnergy.jl fetch
+    ```
+
+4. Stop the pages and start them again (`make run-local`, or `make api`). The server reads
+   `MACROENERGY_DIR` only when it starts.
+
+The repository must be a git clone of MacroEnergy.jl that has the commit the pipeline reads
+the defaults at (`MACRO_COMMIT` in `supply_side/prescenario/pipeline.py`). The branch you have
+checked out does not matter for Bronze + Silver. If the commit is missing, a full build stops
+with an error that names the repository and says to run `git fetch`.
 
 ## Safety
 
@@ -154,7 +196,7 @@ Only one build, case or check can run at a time, for all users of the pages.
 |---|---|
 | The page opens, but the tables are empty or show an error | The server is not running. Start it with `make api`. |
 | `address already in use` when you start the server | A server is already running. Stop it, or use another port (see above). |
-| A build fails with an error about MacroEnergy.jl | Run `git -C MacroEnergy.jl fetch`, then build again. |
+| A build fails with an error about MacroEnergy.jl | Run `git -C <your MacroEnergy.jl> fetch` (by default `MacroEnergy.jl`), then build again. See [Use your own MacroEnergy.jl](#use-your-own-macroenergyjl). |
 | **Run check** fails: `julia: not found` | Install Julia, then stop the server and start it again. |
 | **Run check** fails: `Package … not found` | Do step 2 again. Make sure `supply-side/Macro_Diagnostics/Project.toml` exists. |
 | **Run check** cannot find the reference case | Put `electricity_fiveZ_2076_csv_Ref_ap` next to `supply-side`, then start the server again. |

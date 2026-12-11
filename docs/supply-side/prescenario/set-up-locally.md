@@ -50,7 +50,8 @@ database. You do not run a migration step yourself.
 **A MacroEnergy.jl checkout you already have.** Set `MACROENERGY_DIR` to its path before
 `make setup` and `make prescenario`. The pipeline reads it at a pinned commit
 (`MACRO_COMMIT` in `supply_side/prescenario/pipeline.py`), so your checkout must contain that
-commit; `git fetch` it if it is old.
+commit; `git fetch` it if it is old. For the web pages, set it in `local.mk`: see
+[Use your own MacroEnergy.jl](set-up-the-ui.md#use-your-own-macroenergyjl).
 
 **Another output folder.** `make prescenario PRESCENARIO_OUT=runs/my-try` builds into a
 different folder, with its own database.
@@ -99,6 +100,9 @@ package of the environment itself, so `Pkg.add("HiGHS")` is required even though
 MacroEnergy.jl already uses it.
 
 The full 2024 to 2076 case is large. Expect a long solve on a laptop.
+
+To solve a case with Gurobi from the web pages, use **Run in Gurobi** in the Gold **Cases** table. See
+[Build a MACRO case](build-a-case.md#run-in-gurobi).
 
 ## When something goes wrong
 
